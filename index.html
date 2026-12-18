@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101713" />
+  <meta name="description" content="ChessGO — play chess, climb the rankings, and challenge players around the world." />
+  <title>ChessGO — Make Your Move</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101713;
+      --panel: #18221d;
+      --panel-2: #202c25;
+      --line: rgba(218, 238, 224, .10);
+      --text: #edf5ef;
+      --muted: #9aaca0;
+      --green: #b7f36b;
+      --green-dark: #263b21;
+      --red: #ff8585;
+      --gold: #f1c978;
+      --shadow: 0 24px 70px rgba(0,0,0,.28);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background: radial-gradient(ellipse at 78% -10%, rgba(183,243,107,.10), transparent 34%), var(--bg); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    a { color: inherit; text-decoration: none; }
+    .shell { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; gap: 11px; align-items: center; font-weight: 850; font-size: 21px; letter-spacing: -.8px; }
+    .brand-mark { display: grid; place-items: center; height: 39px; width: 39px; border-radius: 12px; color: #172016; background: var(--green); font-size: 25px; box-shadow: 0 5px 22px rgba(183,243,107,.16); }
+    .brand span:last-child span { color: var(--green); }
+    .nav { display: flex; align-items: center; gap: 27px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .nav a:hover { color: var(--text); }
+    .account-area { display: flex; gap: 10px; align-items: center; }
+    .user-chip { display: none; align-items: center; gap: 9px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 12px; }
+    .avatar { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--green); color: #1b2419; font-weight: 850; }
+    .btn { border: 0; border-radius: 11px; padding: 11px 16px; font-size: 13px; font-weight: 800; transition: transform .15s ease, filter .15s ease, background .15s ease; }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary { background: var(--green); color: #172016; }
+    .btn-secondary { background: #26342b; color: var(--text); border: 1px solid var(--line); }
+    .btn-quiet { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .btn-danger { background: rgba(255,133,133,.12); color: #ffaaaa; border: 1px solid rgba(255,133,133,.22); }
+    .hero { display: grid; grid-template-columns: 1.12fr .88fr; gap: 44px; align-items: center; padding: 65px 0 52px; }
+    .eyebrow { color: var(--green); text-transform: uppercase; font-size: 10px; font-weight: 900; letter-spacing: 2px; display: flex; align-items: center; gap: 9px; }
+    .eyebrow:before { content: ""; width: 22px; height: 1px; background: var(--green); }
+    h1 { margin: 16px 0 17px; max-width: 630px; font-size: clamp(43px, 6vw, 70px); line-height: .99; letter-spacing: -4px; }
+    h1 em { color: var(--green); font-style: normal; }
+    .hero-copy { max-width: 530px; color: var(--muted); line-height: 1.75; font-size: 15px; }
+    .hero-actions { display: flex; gap: 11px; margin-top: 25px; flex-wrap: wrap; }
+    .hero-note { margin-top: 20px; color: #718277; font-size: 11px; }
+    .hero-art { min-height: 300px; border: 1px solid var(--line); border-radius: 25px; background: linear-gradient(145deg, rgba(183,243,107,.08), transparent 53%), #17211b; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .hero-art:before, .hero-art:after { content: ""; position: absolute; border: 1px solid rgba(183,243,107,.12); border-radius: 50%; width: 300px; height: 300px; }
+    .hero-art:after { width: 220px; height: 220px; }
+    .hero-piece { position: relative; z-index: 1; font-size: 170px; line-height: 1; color: var(--green); text-shadow: 0 15px 55px rgba(183,243,107,.18); transform: translateY(-4px); }
+    .floating-stat { position: absolute; z-index: 2; padding: 11px 14px; border: 1px solid var(--line); border-radius: 13px; background: rgba(24,34,29,.92); box-shadow: var(--shadow); font-size: 11px; color: var(--muted); }
+    .floating-stat strong { display: block; color: var(--text); font-size: 17px; margin-bottom: 2px; }
+    .stat-one { top: 28px; left: 25px; }.stat-two { right: 23px; bottom: 28px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 17px; }
+    .section-heading h2 { font-size: 21px; letter-spacing: -.7px; margin: 0; }
+    .section-heading p { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+    .main-grid { display: grid; grid-template-columns: 1.22fr .78fr; gap: 18px; padding: 8px 0 60px; }
+    .panel { background: linear-gradient(160deg, rgba(255,255,255,.018), transparent 45%), var(--panel); border: 1px solid var(--line); border-radius: 19px; padding: 21px; box-shadow: 0 12px 35px rgba(0,0,0,.12); }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .mode-card { min-height: 150px; border: 1px solid var(--line); border-radius: 15px; background: #1c2821; padding: 17px; text-align: left; color: var(--text); transition: .16s ease; }
+    .mode-card:hover, .mode-card.active { border-color: rgba(183,243,107,.65); background: linear-gradient(145deg, rgba(183,243,107,.10), transparent 80%), #1d2a22; transform: translateY(-2px); }
+    .mode-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgba(183,243,107,.12); color: var(--green); font-size: 20px; margin-bottom: 14px; }
+    .mode-card strong { display: block; font-size: 14px; margin-bottom: 5px; }
+    .mode-card small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .controls-row { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .control-label { display: block; color: var(--muted); text-transform: uppercase; font-size: 9px; letter-spacing: 1.4px; font-weight: 850; margin-bottom: 8px; }
+    .time-options { display: flex; gap: 6px; flex-wrap: wrap; }
+    .time-option { padding: 8px 11px; border: 1px solid var(--line); background: #1e2a23; color: var(--muted); border-radius: 9px; font-size: 11px; font-weight: 750; }
+    .time-option.active { color: var(--green); border-color: rgba(183,243,107,.52); background: rgba(183,243,107,.08); }
+    .queue-action { min-width: 145px; }
+    .queue-status { display: none; margin-top: 16px; padding: 12px 14px; border: 1px solid rgba(183,243,107,.22); border-radius: 11px; color: var(--green); background: rgba(183,243,107,.06); font-size: 12px; }
+    .queue-status.show { display: block; }
+    .leaderboard { padding-top: 16px; }
+    .leader-row { display: grid; grid-template-columns: 25px 1fr auto; gap: 11px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .leader-row:last-child { border-bottom: 0; }
+    .rank { color: #829388; font-size: 12px; font-weight: 850; }
+    .leader-name { font-weight: 750; font-size: 12px; }
+    .leader-meta { color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .leader-rating { color: var(--green); font-size: 12px; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .empty-state { padding: 20px 0; color: var(--muted); text-align: center; font-size: 12px; }
+    .game-section { display: none; padding: 4px 0 60px; }
+    .game-section.show { display: block; }
+    .game-layout { display: grid; grid-template-columns: minmax(280px, 650px) minmax(220px, 1fr); gap: 20px; align-items: start; }
+    .board-wrap { padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 17px; }
+    .player-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 3px 12px; color: var(--muted); font-size: 12px; }
+    .player-bar.bottom { padding: 12px 3px 5px; }
+    .player-name { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 750; }
+    .player-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 5px; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+    .square { border: 0; border-radius: 0; padding: 0; position: relative; display: grid; place-items: center; aspect-ratio: 1; font-size: clamp(23px, 5.2vw, 54px); line-height: 1; user-select: none; }
+    .square.light { background: #dce8ce; }.square.dark { background: #78936e; }
+    .square.selected { box-shadow: inset 0 0 0 4px #c8f56e; }
+    .square.last-move { background-image: linear-gradient(rgba(245,226,100,.36), rgba(245,226,100,.36)); }
+    .square.legal:after { content: ""; width: 24%; height: 24%; border-radius: 50%; background: rgba(23,34,25,.25); position: absolute; }
+    .square.legal.has-piece:after { width: 82%; height: 82%; background: transparent; border: 5px solid rgba(23,34,25,.27); }
+    .piece-white { color: #fffdf4; text-shadow: 0 1px 2px #293229, 0 2px 2px #293229; }
+    .piece-black { color: #202920; text-shadow: 0 1px 1px rgba(255,255,255,.3); }
+    .game-side { display: grid; gap: 13px; }
+    .game-side h3 { margin: 0 0 12px; font-size: 14px; }
+    .game-info { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .move-list { min-height: 180px; max-height: 290px; overflow: auto; font: 12px/1.8 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+    .move-pair { display: grid; grid-template-columns: 28px 1fr 1fr; gap: 8px; padding: 3px 5px; border-radius: 6px; }
+    .move-pair:nth-child(odd) { background: rgba(255,255,255,.025); }
+    .move-number { color: #718176; }
+    .footer { border-top: 1px solid var(--line); padding: 24px 0 35px; color: #728278; font-size: 11px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.68); backdrop-filter: blur(8px); padding: 18px; align-items: center; justify-content: center; }
+    .modal-backdrop.show { display: flex; }
+    .modal { width: min(420px, 100%); border: 1px solid var(--line); border-radius: 19px; background: #19231d; padding: 24px; box-shadow: var(--shadow); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .modal-head h2 { font-size: 20px; margin: 0; }
+    .close-btn { border: 0; background: transparent; color: var(--muted); font-size: 23px; }
+    .form-field { margin: 12px 0; }
+    .form-field label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 7px; }
+    .form-field input { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px; outline: none; color: var(--text); background: #111a14; font-size: 13px; }
+    .form-field input:focus { border-color: rgba(183,243,107,.65); }
+    .form-submit { width: 100%; margin-top: 9px; }
+    .form-switch { color: var(--muted); font-size: 11px; text-align: center; margin-top: 15px; }
+    .text-link { color: var(--green); background: none; border: 0; padding: 0; font-weight: 800; }
+    .notice { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 9px; font-size: 11px; line-height: 1.5; }
+    .notice.show { display: block; }.notice.error { color: #ffaaaa; background: rgba(255,133,133,.1); }.notice.ok { color: var(--green); background: rgba(183,243,107,.08); }
+    .toast { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 12px 16px; border-radius: 11px; border: 1px solid var(--line); background: #243329; color: var(--text); font-size: 12px; box-shadow: var(--shadow); transition: .2s ease; max-width: min(92vw, 520px); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .muted-note { color: var(--muted); font-size: 10px; line-height: 1.55; }
+    @media (max-width: 850px) { .hero { grid-template-columns: 1fr .75fr; gap: 20px; }.main-grid { grid-template-columns: 1fr; }.leaderboard-panel { order: 2; } }
+    @media (max-width: 640px) { .shell { width: min(100% - 26px, 540px); }.topbar { height: 66px; }.nav { display: none; }.hero { grid-template-columns: 1fr; padding: 42px 0 35px; }.hero-art { min-height: 230px; }.hero-piece { font-size: 130px; } h1 { letter-spacing: -2.8px; }.main-grid { padding-bottom: 40px; }.mode-grid { grid-template-columns: 1fr 1fr; }.panel { padding: 16px; }.game-layout { grid-template-columns: 1fr; }.square { font-size: clamp(26px, 9vw, 48px); }.footer { flex-direction: column; align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="#top" aria-label="ChessGO home"><span class="brand-mark">♞</span><span>Chess<span>GO</span></span></a>
+    <nav class="nav"><a href="#play">Play</a><a href="#leaderboard">Leaderboard</a><a href="#about">About</a></nav>
+    <div class="account-area">
+      <div class="user-chip" id="userChip"><span class="avatar" id="userAvatar">C</span><span id="userName">Player</span></div>
+      <button class="btn btn-secondary" id="signOutBtn" style="display:none">Sign out</button>
+      <button class="btn btn-primary" id="authOpenBtn">Log in / Sign up</button>
+    </div>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">A new way to play</div>
+        <h1>Your next move.<br><em>Your next level.</em></h1>
+        <p class="hero-copy">Jump into a quick casual match or fight your way up the ranked ladder. ChessGO brings players together, one move at a time.</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="#play">Play chess <span aria-hidden="true">↗</span></a><a class="btn btn-quiet" href="#leaderboard">View rankings</a></div>
+        <div class="hero-note">CASUAL GAMES · COMPETITIVE RANKINGS · YOUR GAME</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="floating-stat stat-one"><strong>1200</strong>Starting rating</div>
+        <div class="hero-piece">♞</div>
+        <div class="floating-stat stat-two"><strong>Make it count.</strong>Every move matters</div>
+      </div>
+    </section>
+
+    <section id="play">
+      <div class="section-heading"><div><h2>Find your game</h2><p>Pick your mode, set your pace, and get on the board.</p></div><span class="eyebrow">01 / Play</span></div>
+      <div class="main-grid">
+        <div class="panel">
+          <div class="mode-grid">
+            <button class="mode-card active" data-mode="casual"><span class="mode-icon">♟</span><strong>Casual</strong><small>Play for fun. No rating changes, just chess.</small></button>
+            <button class="mode-card" data-mode="ranked"><span class="mode-icon">♛</span><strong>Ranked</strong><small>Compete for rating and climb the ladder.</small></button>
+          </div>
+          <div class="controls-row">
+            <div><span class="control-label">Time control</span><div class="time-options" id="timeOptions">
+              <button class="time-option" data-time="1+0">1 min</button><button class="time-option active" data-time="3+0">3 min</button><button class="time-option" data-time="5+0">5 min</button><button class="time-option" data-time="10+0">10 min</button><button class="time-option" data-time="15+10">15 + 10</button>
+            </div></div>
+            <button class="btn btn-primary queue-action" id="queueBtn">Find a match</button>
+          </div>
+          <div class="queue-status" id="queueStatus" role="status"></div>
+          <p class="muted-note" style="margin:14px 0 0">You'll need a ChessGO account to enter matchmaking. Ranked games update your rating after the game is completed.</p>
+        </div>
+
+        <aside class="panel leaderboard-panel" id="leaderboard">
+          <div class="section-heading"><div><h2>Top players</h2><p>Ranked by rating</p></div><span class="eyebrow">02 / Rankings</span></div>
+          <div class="leaderboard" id="leaderboardList"><div class="empty-state">Connect Supabase to load the leaderboard.</div></div>
+          <button class="btn btn-quiet" id="refreshLeaderboard" style="width:100%; margin-top:12px">Refresh leaderboard</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="game-section" id="gameSection">
+      <div class="section-heading"><div><h2 id="gameTitle">Your match</h2><p id="gameSubtitle">Good luck. Play fair.</p></div><button class="btn btn-quiet" id="backToLobby">Back to lobby</button></div>
+      <div class="game-layout">
+        <div class="board-wrap">
+          <div class="player-bar"><span class="player-name"><span class="player-dot"></span><span id="opponentName">Opponent</span></span><span id="opponentClock">ChessGO match</span></div>
+          <div class="board" id="chessBoard" aria-label="Chess board"></div>
+          <div class="player-bar bottom"><span class="player-name"><span class="avatar" id="selfAvatarSmall">Y</span><span id="selfNameSmall">You</span></span><span id="selfClock">Your turn</span></div>
+        </div>
+        <div class="game-side">
+          <div class="panel"><h3>Game status</h3><div class="game-info" id="gameStatus">Waiting for game data...</div></div>
+          <div class="panel"><h3>Moves</h3><div class="move-list" id="moveList"><div class="empty-state">Moves will appear here.</div></div></div>
+          <div class="panel"><h3>How to play</h3><div class="game-info">Select one of your pieces, then select a highlighted square. ChessGO checks legal moves before submitting them.</div><p class="muted-note">The starter version does not include clocks, draw offers, chat, or resign controls yet.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" style="padding:0 0 55px">
+      <div class="panel" style="display:flex; align-items:center; justify-content:space-between; gap:25px; flex-wrap:wrap; background:linear-gradient(110deg, rgba(183,243,107,.08), transparent 70%), var(--panel)">
+        <div><div class="eyebrow">ChessGO philosophy</div><h2 style="font-size:22px; margin:10px 0 6px">Built around the game.</h2><p style="color:var(--muted); margin:0; font-size:13px">Simple matchmaking. Clear rankings. Better games.</p></div>
+        <div style="color:var(--green); font-size:43px">♜ ♞ ♝</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer"><span>© <span id="year"></span> ChessGO. Make your move.</span><span>Play fair. Respect your opponents.</span></footer>
+
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal">
+      <div class="modal-head"><h2 id="authTitle">Welcome to ChessGO</h2><button class="close-btn" id="authCloseBtn" aria-label="Close">×</button></div>
+      <form id="authForm">
+        <div class="form-field" id="usernameField"><label for="authUsername">Username</label><input id="authUsername" autocomplete="username" minlength="3" maxlength="16" placeholder="your_chess_name" /></div>
+        <div class="form-field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com" /></div>
+        <div class="form-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters" /></div>
+        <button class="btn btn-primary form-submit" id="authSubmitBtn" type="submit">Create account</button>
+      </form>
+      <div class="notice" id="authNotice"></div>
+      <div class="form-switch"><span id="authSwitchText">Already have an account?</span> <button class="text-link" id="authSwitchBtn" type="button">Log in</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+    import { Chess } from 'https://esm.sh/chess.js@1.0.0';
+
+    // 1) Replace these with your Supabase project's URL and anon/public key.
+    // Never put your service_role key in this file.
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const configured = !SUPABASE_URL.startsWith('YOUR_') && !SUPABASE_ANON_KEY.startsWith('YOUR_');
+    const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const $ = (id) => document.getElementById(id);
+    const state = { mode: 'casual', time: '3+0', user: null, profile: null, queueing: false, gameId: null, game: null, chess: null, color: 'w', selected: null, legalMoves: [], channel: null, gamesChannel: null, authMode: 'signup', lastMove: null };
+    const PIECES = { wk:'♔', wq:'♕', wr:'♖', wb:'♗', wn:'♘', wp:'♙', bk:'♚', bq:'♛', br:'♜', bb:'♝', bn:'♞', bp:'♟' };
+    $('year').textContent = new Date().getFullYear();
+
+    function toast(message) { const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 3300); }
+    function authNotice(message, kind='error') { const el = $('authNotice'); el.textContent = message; el.className = `notice show ${kind}`; }
+    function openAuth(mode='signup') { state.authMode = mode; updateAuthModal(); $('authModal').classList.add('show'); }
+    function closeAuth() { $('authModal').classList.remove('show'); }
+    function updateAuthModal() {
+      const signup = state.authMode === 'signup';
+      $('authTitle').textContent = signup ? 'Create your account' : 'Welcome back';
+      $('authSubmitBtn').textContent = signup ? 'Create account' : 'Log in';
+      $('usernameField').style.display = signup ? 'block' : 'none';
+      $('authSwitchText').textContent = signup ? 'Already have an account?' : "Don't have an account?";
+      $('authSwitchBtn').textContent = signup ? 'Log in' : 'Sign up';
+      $('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+      $('authNotice').className = 'notice';
+    }
+    function setAccountUI() {
+      const loggedIn = !!state.user;
+      $('authOpenBtn').style.display = loggedIn ? 'none' : 'inline-block';
+      $('userChip').style.display = loggedIn ? 'inline-flex' : 'none';
+      $('signOutBtn').style.display = loggedIn ? 'inline-block' : 'none';
+      if (loggedIn) {
+        const name = state.profile?.username || state.user.email?.split('@')[0] || 'Player';
+        $('userName').textContent = name;
+        $('userAvatar').textContent = name.slice(0,1).toUpperCase();
+        $('selfAvatarSmall').textContent = name.slice(0,1).toUpperCase();
+        $('selfNameSmall').textContent = name;
+      }
+    }
+    async function loadProfile() {
+      if (!supabase || !state.user) return;
+      const { data, error } = await supabase.from('profiles').select('id,username,rating,wins,losses,draws,games_played').eq('id', state.user.id).maybeSingle();
+      if (error) console.error('Profile load:', error.message);
+      state.profile = data || null;
+      setAccountUI();
+    }
+    async function loadLeaderboard() {
+      if (!supabase) { $('leaderboardList').innerHTML = '<div class="empty-state">Add your Supabase keys to load player rankings.</div>'; return; }
+      const { data, error } = await supabase.from('profiles').select('username,rating,wins,losses,draws').order('rating', { ascending: false }).order('wins', { ascending: false }).limit(10);
+      if (error) { $('leaderboardList').innerHTML = `<div class="empty-state">Could not load rankings: ${escapeHTML(error.message)}</div>`; return; }
+      if (!data?.length) { $('leaderboardList').innerHTML = '<div class="empty-state">No players yet. Be the first on the board.</div>'; return; }
+      $('leaderboardList').innerHTML = data.map((p, i) => `<div class="leader-row"><div class="rank">${String(i+1).padStart(2,'0')}</div><div><div class="leader-name">${escapeHTML(p.username)}</div><div class="leader-meta">${p.wins}W · ${p.losses}L · ${p.draws}D</div></div><div class="leader-rating">${p.rating}</div></div>`).join('');
+    }
+    function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    async function authSubmit(event) {
+      event.preventDefault();
+      if (!supabase) { authNotice('Add your Supabase URL and anon key in index.html first.'); return; }
+      const email = $('authEmail').value.trim();
+      const password = $('authPassword').value;
+      const username = $('authUsername').value.trim();
+      const button = $('authSubmitBtn'); button.disabled = true;
+      try {
+        if (state.authMode === 'signup') {
+          if (!/^[a-zA-Z0-9_]{3,16}$/.test(username)) throw new Error('Username must be 3–16 characters using letters, numbers, or underscores.');
+          const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { username } } });
+          if (error) throw error;
+          if (data.session) { closeAuth(); toast('Account created. Welcome to ChessGO!'); }
+          else authNotice('Account created. Check your email to confirm your account, then log in.', 'ok');
+        } else {
+          const { error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          closeAuth(); toast('Welcome back!');
+        }
+      } catch (error) { authNotice(error.message || 'Authentication failed.'); }
+      finally { button.disabled = false; }
+    }
+
+    function showQueue(message, show=true) { $('queueStatus').textContent = message; $('queueStatus').classList.toggle('show', show); }
+    async function joinQueue() {
+      if (!supabase) { toast('Set up Supabase first. See README.txt.'); return; }
+      if (!state.user) { openAuth('signup'); toast('Create an account to find a match.'); return; }
+      if (state.queueing) return;
+      state.queueing = true; $('queueBtn').disabled = true; $('queueBtn').textContent = 'Joining...';
+      try {
+        const { data, error } = await supabase.rpc('join_matchmaking', { p_mode: state.mode, p_time_control: state.time });
+        if (error) throw error;
+        if (data.status === 'matched') {
+          await openGame(data.game_id, data.color);
+          showQueue('Opponent found. Game ready!');
+        } else {
+          showQueue('Searching for an opponent… Keep this tab open.');
+          $('queueBtn').textContent = 'Cancel search';
+          $('queueBtn').disabled = false;
+          return;
+        }
+      } catch (error) { toast(error.message || 'Could not join matchmaking.'); }
+      state.queueing = false; $('queueBtn').disabled = false; $('queueBtn').textContent = 'Find a match';
+    }
+    async function leaveQueue() {
+      if (!supabase || !state.user) return;
+      const { error } = await supabase.rpc('leave_matchmaking');
+      if (error) toast(error.message); else toast('Search cancelled.');
+      state.queueing = false; $('queueBtn').disabled = false; $('queueBtn').textContent = 'Find a match'; showQueue('', false);
+    }
+    async function handleQueueButton() { if (state.queueing) await leaveQueue(); else await joinQueue(); }
+
+    async function openGame(gameId, colorFromRpc=null) {
+      const { data, error } = await supabase.from('games').select('*').eq('id', gameId).single();
+      if (error) { toast('Could not load the match: ' + error.message); return; }
+      state.gameId = gameId; state.game = data;
+      state.color = colorFromRpc || (data.white_player === state.user.id ? 'w' : 'b');
+      state.chess = new Chess(data.current_fen);
+      state.lastMove = data.moves?.length ? data.moves[data.moves.length-1] : null;
+      state.selected = null; state.legalMoves = [];
+      $('gameSection').classList.add('show');
+      $('gameSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const opponentId = state.color === 'w' ? data.black_player : data.white_player;
+      const { data: opponent } = await supabase.from('profiles').select('username,rating').eq('id', opponentId).maybeSingle();
+      $('opponentName').textContent = opponent?.username || 'Opponent';
+      $('opponentClock').textContent = data.time_control;
+      $('gameTitle').textContent = `${data.mode === 'ranked' ? 'Ranked' : 'Casual'} match`;
+      $('gameSubtitle').textContent = `${data.time_control} · ${state.color === 'w' ? 'You are White' : 'You are Black'}`;
+      renderGame();
+    }
+    async function refreshGame() {
+      if (!state.gameId || !supabase) return;
+      const { data, error } = await supabase.from('games').select('*').eq('id', state.gameId).single();
+      if (error || !data) return;
+      state.game = data; state.chess = new Chess(data.current_fen); state.lastMove = data.moves?.length ? data.moves[data.moves.length-1] : null;
+      state.selected = null; state.legalMoves = []; renderGame();
+      if (data.status === 'completed') {
+        const resultText = data.result === 'draw' ? 'Draw.' : ((data.result === 'white_win' && state.color === 'w') || (data.result === 'black_win' && state.color === 'b') ? 'You won!' : 'You lost.');
+        $('gameStatus').textContent = `Game complete — ${resultText} Return to the lobby to play again.`;
+        toast(resultText);
+        loadProfile();
+        loadLeaderboard();
+      }
+    }
+    function renderGame() {
+      if (!state.chess || !state.game) return;
+      const board = $('chessBoard'); board.innerHTML = '';
+      const rows = state.color === 'w' ? ['8','7','6','5','4','3','2','1'] : ['1','2','3','4','5','6','7','8'];
+      const files = state.color === 'w' ? ['a','b','c','d','e','f','g','h'] : ['h','g','f','e','d','c','b','a'];
+      const turn = state.chess.turn();
+      for (let r=0; r<8; r++) for (let c=0; c<8; c++) {
+        const square = files[c] + rows[r]; const piece = state.chess.get(square); const el = document.createElement('button');
+        el.className = `square ${((r+c)%2===0) ? 'light' : 'dark'}`; el.dataset.square = square; el.type = 'button'; el.setAttribute('aria-label', square);
+        if (state.selected === square) el.classList.add('selected');
+        if (state.lastMove && (state.lastMove.from === square || state.lastMove.to === square)) el.classList.add('last-move');
+        if (state.legalMoves.some(m => m.to === square)) { el.classList.add('legal'); if (piece) el.classList.add('has-piece'); }
+        if (piece) { const span = document.createElement('span'); span.className = piece.color === 'w' ? 'piece-white' : 'piece-black'; span.textContent = PIECES[piece.color + piece.type]; el.appendChild(span); }
+        el.addEventListener('click', () => handleSquare(square)); board.appendChild(el);
+      }
+      const myTurn = turn === state.color && state.game.status === 'active';
+      $('gameStatus').textContent = state.game.status === 'completed' ? `Completed · ${state.game.result.replace('_',' ')}` : (myTurn ? 'Your turn. Select a piece to see legal moves.' : 'Opponent to move.');
+      $('selfClock').textContent = myTurn ? 'Your turn' : 'Waiting';
+      $('moveList').innerHTML = renderMoves(state.game.moves || []);
+    }
+    function renderMoves(moves) {
+      if (!moves.length) return '<div class="empty-state">No moves yet.</div>';
+      let html = '';
+      for (let i=0; i<moves.length; i+=2) html += `<div class="move-pair"><span class="move-number">${Math.floor(i/2)+1}.</span><span>${escapeHTML(moves[i].san)}</span><span>${escapeHTML(moves[i+1]?.san || '')}</span></div>`;
+      return html;
+    }
+    async function handleSquare(square) {
+      if (!state.chess || !state.game || state.game.status !== 'active' || state.chess.turn() !== state.color) return;
+      const piece = state.chess.get(square);
+      if (state.selected && state.legalMoves.some(m => m.to === square)) { await submitMove(state.selected, square); return; }
+      if (piece && piece.color === state.color) {
+        state.selected = square; state.legalMoves = state.chess.moves({ square, verbose: true }); renderGame();
+      } else { state.selected = null; state.legalMoves = []; renderGame(); }
+    }
+    async function submitMove(from, to) {
+      const legal = state.chess.moves({ square: from, verbose: true }).find(m => m.to === to);
+      let promotion = 'q';
+      if (legal?.flags?.includes('p')) {
+        const choice = prompt('Promote to: q (queen), r (rook), b (bishop), or n (knight)', 'q');
+        if (choice === null) return;
+        promotion = ['q','r','b','n'].includes(choice.toLowerCase()) ? choice.toLowerCase() : 'q';
+      }
+      state.selected = null; state.legalMoves = []; renderGame();
+      const { data, error } = await supabase.functions.invoke('submit-move', { body: { game_id: state.gameId, from, to, promotion } });
+      if (error) { toast(error.message || 'Move could not be submitted.'); return; }
+      if (data?.error) { toast(data.error); return; }
+      await refreshGame();
+    }
+    function setupRealtime() {
+      if (!supabase || state.gamesChannel) return;
+      state.gamesChannel = supabase.channel('chessgo-games')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'games' }, payload => {
+          const game = payload.new;
+          if (state.user && (game.white_player === state.user.id || game.black_player === state.user.id) && !state.gameId) {
+            const color = game.white_player === state.user.id ? 'w' : 'b';
+            state.queueing = false; $('queueBtn').disabled = false; $('queueBtn').textContent = 'Find a match';
+            showQueue('Opponent found. Game ready!'); openGame(game.id, color);
+          }
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'games' }, payload => {
+          if (payload.new.id === state.gameId) refreshGame();
+        }).subscribe();
+    }
+    async function afterAuth(session) {
+      state.user = session?.user || null;
+      state.profile = null;
+      if (state.user) { await loadProfile(); setupRealtime(); } else { setAccountUI(); if (state.channel) { await supabase.removeChannel(state.channel); state.channel = null; } }
+      setAccountUI();
+      await loadLeaderboard();
+    }
+
+    $('authOpenBtn').addEventListener('click', () => openAuth('signup'));
+    $('authCloseBtn').addEventListener('click', closeAuth);
+    $('authModal').addEventListener('click', e => { if (e.target === $('authModal')) closeAuth(); });
+    $('authForm').addEventListener('submit', authSubmit);
+    $('authSwitchBtn').addEventListener('click', () => { state.authMode = state.authMode === 'signup' ? 'login' : 'signup'; updateAuthModal(); });
+    $('signOutBtn').addEventListener('click', async () => { if (state.queueing) await supabase.rpc('leave_matchmaking'); state.queueing = false; await supabase.auth.signOut(); state.gameId = null; state.game = null; state.chess = null; $('gameSection').classList.remove('show'); toast('Signed out.'); });
+    $('queueBtn').addEventListener('click', handleQueueButton);
+    $('refreshLeaderboard').addEventListener('click', loadLeaderboard);
+    $('backToLobby').addEventListener('click', () => { state.gameId = null; state.game = null; state.chess = null; $('gameSection').classList.remove('show'); $('play').scrollIntoView({ behavior: 'smooth' }); });
+    document.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => { state.mode = btn.dataset.mode; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn)); }));
+    document.querySelectorAll('[data-time]').forEach(btn => btn.addEventListener('click', () => { state.time = btn.dataset.time; document.querySelectorAll('[data-time]').forEach(b => b.classList.toggle('active', b === btn)); }));
+
+    if (!configured) {
+      $('leaderboardList').innerHTML = '<div class="empty-state">Add your Supabase URL and anon key in index.html to connect ChessGO.</div>';
+      showQueue('Preview mode — connect Supabase to enable accounts and online matchmaking.');
+      $('queueBtn').disabled = true;
+    } else {
+      const { data: { session } } = await supabase.auth.getSession();
+      await afterAuth(session);
+      supabase.auth.onAuthStateChange((_event, sessionNow) => { setTimeout(() => afterAuth(sessionNow), 0); });
+    }
+  </script>
+</body>
+</html>
